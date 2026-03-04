@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "module": "CommonJS",
+    "target": "ES2020",
+    "baseUrl": ".", // 告訴 VS Code 從當前目錄開始解析路徑
+    "paths": {
+      // 如果您有自定義的模組別名 (例如 import { util } from '@utils')，請在此處配置
+      // "@utils/*": ["src/utils/*"]
+    },
+    "moduleResolution": "node"
+  },
+  "exclude": ["node_modules"]
+}

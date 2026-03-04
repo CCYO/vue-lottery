@@ -1,0 +1,80 @@
+# /etc/nginx/snippets/vue-monorepo-error-json.nginx
+
+# 響應錯誤狀態提示 json 的路由匹配
+
+location @vue_monorepo_error_json {
+
+    # 設置響應 Content-Type
+    default_type application/json;
+
+    # $status 變數在此處仍然是原始錯誤碼
+    # 4xx 客戶端錯誤
+    if ($status = 400) {
+        return 400 '{"error": 400, "message": "Bad Request"}';
+    }
+    if ($status = 401) {
+        return 401 '{"error": 401, "message": "Unauthorized"}';
+    }
+    if ($status = 403) {
+        return 403 '{"error": 403, "message": "Forbidden"}';
+    }
+    if ($status = 404) {
+        return 404 '{"error": 404, "message": "Not Found"}';
+    }
+    if ($status = 405) {
+        return 405 '{"error": 405, "message": "Method Not Allowed"}';
+    }
+    if ($status = 408) {
+        return 408 '{"error": 408, "message": "Request Timeout"}';
+    }
+    if ($status = 409) {
+        return 409 '{"error": 409, "message": "Conflict"}';
+    }
+    if ($status = 410) {
+        return 410 '{"error": 410, "message": "Gone"}';
+    }
+    if ($status = 411) {
+        return 411 '{"error": 411, "message": "Length Required"}';
+    }
+    if ($status = 412) {
+        return 412 '{"error": 412, "message": "Precondition Failed"}';
+    }
+    if ($status = 413) {
+        return 413 '{"error": 413, "message": "Payload Too Large"}';
+    }
+    if ($status = 414) {
+        return 414 '{"error": 414, "message": "URI Too Long"}';
+    }
+    if ($status = 415) {
+        return 415 '{"error": 415, "message": "Unsupported Media Type"}';
+    }
+    if ($status = 416) {
+        return 416 '{"error": 416, "message": "Range Not Satisfiable"}';
+    }
+    if ($status = 429) {
+        return 429 '{"error": 429, "message": "Too Many Requests"}';
+    }
+
+    # 5xx 伺服器錯誤
+    if ($status = 500) {
+        return 500 '{"error": 500, "message": "Internal Server Error"}';
+    }
+    if ($status = 501) {
+        return 501 '{"error": 501, "message": "Not Implemented"}';
+    }
+    if ($status = 502) {
+        return 502 '{"error": 502, "message": "Bad Gateway"}';
+    }
+    if ($status = 503) {
+        return 503 '{"error": 503, "message": "Service Unavailable"}';
+    }
+    if ($status = 504) {
+        return 504 '{"error": 504, "message": "Gateway Timeout"}';
+    }
+    if ($status = 505) {
+        return 505 '{"error": 505, "message": "HTTP Version Not Supported"}';
+    }
+
+    # 通用回應
+    return 500 '{"error": $status, "message": "An unexpected error occurred.??"}';
+}

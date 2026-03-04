@@ -1,0 +1,85 @@
+# /etc/nginx/sites-available/dev-vue-monorepo.nginx
+# 反向代理配置(開發環境)
+
+server {
+    listen 80;
+    listen [::]:80;
+
+    server_name dev-vue-monorepo.ccyo.work;
+
+    if ($host = dev-vue-monorepo.ccyo.work) {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+
+    server_name dev-vue-monorepo.ccyo.work;
+
+    # log 配置(不支援字符與變量拼寫)
+    # vue-monorepo-access 來自 /etc/nginx/conf.d/vue-monorepo-log-format.conf
+    access_log /dev/stdout vue-monorepo-access;
+    error_log	/dev/stderr;
+
+    # ssl 相關配置
+    include /etc/nginx/snippets/vue-monorepo-ssl.nginx;
+
+    # 限制請求體大小
+    client_max_body_size 10M;
+
+    # 錯誤提示的響應規則(錯誤狀態碼 → $錯誤響應的命名變數 → @錯誤響應的命名路由)
+    # $錯誤響應的命名變數，來自配置檔: /etc/nginx/conf.d/vue-monorepo-map.conf
+    include /etc/nginx/snippets/vue-monorepo-error-location.nginx;
+
+    # 錯誤提示的響應規則(@錯誤響應的命名路由 → json response)
+    # @錯誤響應的命名路由，來自配置檔: /etc/nginx/conf.d/vue-monorepo-map.conf
+    include /etc/nginx/snippets/vue-monorepo-error-json.nginx;
+
+    # 錯誤提示的響應規則(有關錯誤提示響應的 @命名路由 → page response)
+    # @錯誤響應的命名路由，來自配置檔: /etc/nginx/conf.d/vue-monorepo-map.conf
+    location @vue_monorepo_error_page {
+        # root /home/ccy016ccy/vue-monorepo/frontend/public;
+        root /etc/home/ccy016ccy/vue-monorepo/frontend/public;
+        try_files /html/$status.html /html/500.html;
+    }
+
+    # 後端代理伺服器(api 請求)
+    location ~ /api/ {
+
+        # NodeJS 監聽端口
+        proxy_pass http://localhost:3000;
+
+        # 後端伺服器 的 proxy 配置
+        include /etc/nginx/snippets/vue-monorepo-proxy-backend.nginx;
+
+        # 提供開發測試調適所需要的時間
+        proxy_read_timeout	36000s;
+        proxy_send_timeout	36000s;
+    }
+
+    # WS: Vite devServer HMR
+    location /vite-hmr {
+
+        # devServer 監聽端口
+        proxy_pass http://localhost:8080;
+
+        # ws 基本配置
+        include /etc/nginx/snippets/vue-monorepo-proxy-ws.nginx;
+    }
+
+    # Vite devServer
+    location / {
+        # devServer 監聽端口
+        proxy_pass http://localhost:8080;
+
+        # 提供開發測試調適所需要的時間
+        proxy_read_timeout	36000s;
+        proxy_send_timeout	36000s;
+
+        # 錯誤提示的響應規則(錯誤狀態碼 → $錯誤響應的命名變數 → @錯誤響應的命名路由)
+        # $錯誤響應的命名變數，來自配置檔: /etc/nginx/conf.d/vue-monorepo-map.conf
+        include /etc/nginx/snippets/vue-monorepo-error-location.nginx;
+    }
+}

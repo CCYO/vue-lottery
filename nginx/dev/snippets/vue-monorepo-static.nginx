@@ -1,0 +1,41 @@
+# 靜態資源的通用配置
+
+# 針對 .gz 壓縮檔的處理，僅在 Nginx 檢測到以 .gz 結尾的檔案時觸發。
+# 這比在 location / 裡直接開啟 gzip_static 更精確。
+location ~* \.(js|css|json|xml|wasm|map|html|txt|ico|woff2|woff|ttf|eot|otf)$ {
+    # 匹配是否有既存的 gzip 檔
+    # 原請求 /path/to/filename.ext → 自動添加後綴尋找 /path/to/filename.ext.gzip
+    gzip_static on;
+    # 針對靜態資源添加快取標頭
+    add_header Cache-Control "public, max-age=31536000, immutable";
+
+    # 開啟 gzip 壓縮
+    gzip on;
+
+    # 需要壓縮的 mimeType（必須搭配 gzip on）
+    gzip_types
+        # text/html（默認配置，嚴禁重複配置，會報錯）
+        text/plain
+        text/css
+        text/xml
+        text/javascript
+        application/x-javascript
+        application/xml
+        application/javascript;
+
+    # 壓縮門檻（單位byte，可用k代表KB）
+    gzip_min_length		1k;
+
+    # ie6 不作壓縮
+    gzip_disable		"MSIE [1-6]\.";
+
+    # 添加響應頭 Vary: Accept-Encoding
+    # Vary: Accept-Encoding 用於告知請求鏈上的所有節點，處理此請求 Cache 時，
+    # 除了匹配 URI，還需考慮 Accept-Encoding 值。
+    # *請求頭 Accept-Encoding 標明請求方支持的壓縮格式。
+    # *響應頭 Content-Encoding 標明響應體的壓縮格式。
+    gzip_vary		on;
+
+    # 錯誤提示的響應規則(錯誤狀態碼 → $錯誤響應的命名變數 → @錯誤響應的命名路由)
+    include /etc/nginx/snippets/vue-monorepo-error-location.nginx;
+}

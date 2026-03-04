@@ -1,0 +1,37 @@
+{
+  "name": "@vue-monorepo/backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "cross-env NODE_ENV=dev nodemon",
+    "prod": "cross-env NODE_ENV=prod pm2 start _config/ecosystem.config.js",
+    "db:sync": "node db/mysql/_sync.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@koa/router": "^14.0.0",
+    "axios": "^1.12.2",
+    "cls-hooked": "^4.2.2",
+    "cross-env": "^10.0.0",
+    "dotenv": "^17.2.2",
+    "firebase-admin": "^13.5.0",
+    "ioredis": "^5.8.0",
+    "jsonwebtoken": "^9.0.2",
+    "koa": "^3.0.1",
+    "koa-bodyparser": "^4.4.1",
+    "koa-json": "^2.0.2",
+    "koa-logger": "^4.0.0",
+    "koa-session": "^7.0.2",
+    "mysql2": "^3.14.5",
+    "pino": "^9.12.0",
+    "sequelize": "^6.37.7",
+    "source-map-support": "^0.5.21",
+    "uuid": "^13.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.10",
+    "pino-pretty": "^13.1.1"
+  }
+}

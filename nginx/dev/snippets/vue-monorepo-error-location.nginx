@@ -1,0 +1,15 @@
+# /etc/nginx/snippets/vue-monorepo-error-location.nginx
+
+# 錯誤提示的響應規則(錯誤狀態碼 → $錯誤響應的命名變數 → @錯誤響應的命名路由)
+
+# {待補充}攔截後端錯誤
+# proxy_intercept_errors on;
+
+# {待補充}當後端連線失敗、超時等錯誤發生，嘗試下一個 upstream
+# proxy_next_upstream error timeout http_500 http_502 http_503 http_504;
+
+# 將所有錯誤碼，統一導向 $錯誤響應的命名變數: $vue_monorepo_error_location
+# 來自配置檔: /etc/nginx/conf.d/vue-monorepo-map.conf
+error_page 400 401 403 404 405 408 409 = $vue_monorepo_error_location;
+error_page 410 411 412 413 414 415 416 429 = $vue_monorepo_error_location;
+error_page 500 501 502 503 504 505 = $vue_monorepo_error_location;

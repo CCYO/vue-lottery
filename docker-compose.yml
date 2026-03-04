@@ -1,0 +1,190 @@
+# docker-compose.yml
+
+version: '3.8'
+
+services:
+  nginx:
+    image: nginx:latest
+    container_name: nginx-server
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/dev/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/dev/sites-available:/etc/nginx/sites-available:ro
+      - ./nginx/dev/sites-enabled:/etc/nginx/sites-enabled:ro
+      - ./nginx/dev/snippets:/etc/nginx/snippets:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+    command: ["nginx", "-g", "daemon off;"]
+    depends_on:
+      - frontend
+      - backend
+    logging:
+      driver: "gelf"
+      options:
+        gelf-address: "udp://logstash:12201"
+        tag: "nginx-access"
+
+  frontend:
+    build:
+	    # Docker 會以 < context > 這個目錄作為建置的來源
+      context: .
+			# 尋找一個名為 < dockerfile > 的檔案來執行建置指令。
+      dockerfile: frontend/Dockerfile
+    container_name: vue-frontend
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./frontend:/app/frontend
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+    depends_on:
+      - backend
+    restart: always
+    logging:
+      driver: "gelf"
+      options:
+        gelf-address: "udp://logstash:12201"
+        tag: "vue-frontend"
+
+  backend:
+    build:
+			context: .
+      dockerfile: backend/Dockerfile
+    container_name: node-backend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./backend:/app/backend
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+      - REDIS_HOST_CACHE=redis-cache
+      - REDIS_HOST_BLACK_LIST2=redis-black-list
+      - REDIS_HOST_QUEUE=redis-queue
+      - MYSQL_HOST=mysql-db
+    depends_on:
+      - mysql-db
+      - redis-cache
+      - redis-black-list
+      - redis-queue
+    restart: always
+    logging:
+      driver: "gelf"
+      options:
+        gelf-address: "udp://logstash:12201"
+        tag: "node-backend"
+
+  mysql-db:
+    image: mysql:8.0
+    container_name: mysql-db
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-db:/var/lib/mysql
+    environment:
+      - MYSQL_ROOT_PASSWORD=your_password
+      - MYSQL_DATABASE=your_database
+    restart: always
+    logging:
+      driver: "gelf"
+      options:
+        gelf-address: "udp://logstash:12201"
+        tag: "mysql-log"
+
+  redis-cache:
+    image: redis:latest
+    container_name: redis-cache
+    ports:
+      - "6382:6379"
+    restart: always
+    logging:
+      driver: "gelf"
+      options:
+        gelf-address: "udp://logstash:12201"
+        tag: "redis-log"
+
+  redis-black-list:
+    build:
+			context: .
+      dockerfile: redis/Dockerfile
+    image: redis-aof
+    container_name: redis-black-list
+    ports:
+      - "6383:6379"
+    volumes:
+      - redis-black-list:/data
+    restart: always
+    logging:
+      driver: "gelf"
+      options:
+        gelf-address: "udp://logstash:12201"
+        tag: "redis-log"
+
+  redis-queue:
+    build:
+			context: .
+      dockerfile: redis/Dockerfile
+    image: redis-aof
+    container_name: redis-queue
+    ports:
+      - "6384:6379"
+    volumes:
+      - redis-queue:/data
+    restart: always
+    logging:
+      driver: "gelf"
+      options:
+        gelf-address: "udp://logstash:12201"
+        tag: "redis-log"
+
+  elasticsearch:
+    image: elasticsearch:8.6.2
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+      - ELASTIC_PASSWORD=your_password
+    ports:
+      - "9200:9200"
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+    restart: always
+
+  logstash:
+    image: logstash:8.6.2
+    container_name: logstash
+    ports:
+      - "5000:5000"
+      - "12201:12201/udp"
+    volumes:
+      - ./logstash/config/patterns:/usr/share/logstash/patterns
+      - ./logstash/pipeline/logstash.conf:/usr/share/logstash/pipeline/logstash.conf
+      # 具名儲存區 logstash-data 負責管理 logstash 日誌本地備份
+      - logstash-data:/var/log/logstash
+    depends_on:
+      - elasticsearch
+    restart: always
+
+  kibana:
+    image: kibana:8.6.2
+    container_name: kibana
+    ports:
+      - "5601:5601"
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+      - ELASTICSEARCH_USERNAME=elastic
+      - ELASTICSEARCH_PASSWORD=your_password
+    depends_on:
+      - elasticsearch
+    restart: always
+
+volumes:
+  mysql-db:
+  redis-cache:
+  redis-black-list:
+  redis-queue:
+  es-data:
+  logstash-data:
+  

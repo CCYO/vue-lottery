@@ -1,0 +1,26 @@
+{
+  "name": "vue-monorepo",
+  "version": "1.0.0",
+  "description": "vue monorepo example",
+  "workspaces": [
+    "backend",
+    "frontend",
+    "share"
+  ],
+  "scripts": {
+    "dev:frontend": "npm run dev -w frontend",
+    "dev:backend": "npm run dev -w backend",
+    "dev:share": "npm run dev -w share",
+    "dev": "cross-env NODE_ENV=development node launch.js",
+    "prod:frontend": "npm run build -w frontend",
+    "db:sync": "npm run db:sync -w backend"
+  },
+  "author": "ccyo",
+  "license": "ISC",
+  "devDependencies": {
+    "chalk": "^5.6.2",
+    "cross-env": "^10.1.0",
+    "pino-pretty": "^13.1.1",
+    "wait-on": "^9.0.3"
+  }
+}

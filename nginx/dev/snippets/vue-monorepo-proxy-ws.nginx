@@ -1,0 +1,26 @@
+# /etc/nginx/snippets/vue-monorepo-ws.nginx
+
+# websocket 通用配置
+
+# 維持長連線
+proxy_http_version	1.1;
+
+# 無此配置的情況，請求頭 Host 則為 proxy_pass 值
+proxy_set_header	Host $host;
+
+# HTTP 協議升級，用於 WebSocket 連線
+# 內置變數 $http_upgrade 捕獲請求頭 Upgroade，用於 WebSocket 時通常為 websocket
+proxy_set_header	Upgrade $http_upgrade;
+
+# 請求頭 Connection 與 Upgrade 相匹配，若 Upgrade 無有效值，則自動忽略 Connection
+proxy_set_header	Connection "upgrade";
+
+# 禁用緩衝
+proxy_buffering		off;
+
+# 維持長連線
+proxy_read_timeout	86400s;
+proxy_send_timeout	86400s;
+
+# 錯誤提示的響應規則(錯誤狀態碼 → $錯誤響應的命名變數 → @錯誤響應的命名路由)
+include /etc/nginx/snippets/vue-monorepo-error-location.nginx;
