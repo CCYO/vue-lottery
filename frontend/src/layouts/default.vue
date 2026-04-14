@@ -1,12 +1,13 @@
+<!-- layouts/default.vue -->
 <template>
     <AppHeader />
     <main>
-        <RouterView />
+        <!-- <NuxtPage /> -->
+        <slot></slot>
     </main>
 </template>
 
 <script setup lang='ts'>
-import AppHeader from '@/components/AppHeader.vue'
 
 </script>
 

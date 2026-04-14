@@ -4,7 +4,7 @@ import {
   setAuthNavigation,
   setNotFoundNavigation,
   setErrorNavigation,
-} from "./_api";
+} from "./_x_api";
 import { isApiError } from "./helper";
 import Auth from "./auth";
 import Test from "./test";

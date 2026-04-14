@@ -1,5 +1,6 @@
-import { defineStore } from "pinia";
-import { reactive } from "vue";
+/** src/stores/line.ts
+ *
+ */
 
 const initProfile = () => ({
   user_id: undefined,

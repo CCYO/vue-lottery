@@ -6,14 +6,16 @@
 </template>
 
 <script setup lang='ts'>
-import { info } from '@/utils'
-import { useErrorStore } from '@/stores'
-import { onMounted, onUnmounted } from 'vue'
 
 const { state, errno, message, requestId, forceLogout, clearError } = useErrorStore()
 
 
 onMounted(() => {
+    // 如果使用者直接輸入 URL 進到 /error 卻沒有錯誤資訊，導回首頁
+    if (!errno && !message) {
+        navigateTo('/')
+        return
+    }
     // 可以在這裡做日誌追蹤，例如發送統計數據
     info(`[Diagnostic] Viewing Error:`, state);
 })

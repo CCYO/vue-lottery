@@ -1,7 +1,7 @@
 // src/utils/request/auth.ts
 
 import { type StandardApiResponse, type UserProfile } from "@/types/api";
-import api from "./_api";
+// import api from "./_x_api";
 
 const API = {
   PROFILE: "/api/app/me",

@@ -1,7 +1,7 @@
 // src/utils/request/test.ts
 
 import { type StandardApiResponse } from "@/types/api";
-import api from "./_api";
+import api from "./_x_api";
 
 const API = {
   PANIC: "/api/test/panic",

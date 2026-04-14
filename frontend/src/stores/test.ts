@@ -2,34 +2,15 @@
  *
  */
 
-import { defineStore } from "pinia";
-import { reactive } from "vue";
-import { request, logApiError, info } from "../utils";
-
-const initState = () => ({
-  a: "A",
-});
+const initState = () => ({});
 
 export const useTestStore = defineStore("test", () => {
+  const testApi = useTestApi();
+
   const state = reactive(initState());
 
-  async function panic() {
-    try {
-      const responseData = await request.Test.panic();
-      info("Test Panic", responseData);
-    } catch (e) {
-      logApiError(e, "Test");
-    }
-  }
-
-  async function notFound() {
-    try {
-      const responseData = await request.Test.notFound();
-      info("Test NotFound", responseData);
-    } catch (e) {
-      logApiError(e, "Test");
-    }
-  }
+  const panic = async () => await testApi.panic();
+  const notFound = async () => await testApi.notFound();
 
   return {
     state,

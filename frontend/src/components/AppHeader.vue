@@ -1,14 +1,15 @@
 <template>
     <header>
-        <RouterLink to="/">Home</RouterLink>
-        <a href="" @click="logout" v-if="authStore.profile.id">登出</a>
-        <RouterLink to="/auth" v-else>登入</RouterLink>
-        <RouterLink to="/lottery">參加抽獎</RouterLink>
+        <NuxtLink to="/">Home</NuxtLink>
+        <template v-if="authStore.profile.user_id">
+            <a href="#" @click.prevent="logout">登出</a>
+        </template>
+        <NuxtLink to="/auth" v-else>登入</NuxtLink>
+        <NuxtLink to="/lottery">參加抽獎</NuxtLink>
     </header>
 </template>
 
 <script setup lang='ts'>
-import { useAuthStore } from '@/stores/auth'
 const authStore = useAuthStore()
 
 async function logout(event: any) {

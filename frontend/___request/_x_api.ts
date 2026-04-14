@@ -11,7 +11,9 @@ let navigateToError:
   | undefined = undefined;
 
 // 提供一個設置導航至登入頁之函式的方法
-export const setAuthNavigation = (callback: () => void) => {
+export const setAuthNavigation = (
+  callback: (shouldRedirect: boolean) => void,
+) => {
   navigateToAuth = callback;
 };
 
@@ -27,7 +29,23 @@ export const setErrorNavigation = (
   navigateToError = callback;
 };
 
-const api = Axios.create();
+import { useRuntimeConfig } from "#imports";
+
+function _getBaseURL() {
+  if (import.meta.server) {
+    // SSR -> 走內網
+    const { backendHost, backendPort } = useRuntimeConfig();
+    return `http://${backendHost}:${backendPort}`;
+  }
+  // CSR -> 走 Nginx
+  return "";
+}
+
+const api = Axios.create({
+  get baseURL() {
+    return _getBaseURL();
+  },
+});
 
 api.interceptors.request.use((config) => {
   return config;

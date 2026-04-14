@@ -2,12 +2,8 @@
  *
  */
 
-import { defineStore } from "pinia";
-import { reactive, computed } from "vue";
-import { request, logApiError, info } from "../utils";
-
 const initProfile = () => ({
-  id: undefined,
+  user_id: undefined,
   email: undefined,
   nickname: undefined,
   avatar: undefined,
@@ -18,22 +14,16 @@ const initProfile = () => ({
 export const useAuthStore = defineStore(
   "auth",
   () => {
+    const authApi = useAuthApi();
+
     // Auth 身份數據
     const profile = reactive(initProfile());
 
     // 身份初始化
-    async function initAuth() {
-      try {
-        // 後端 API：檢測 Auth 狀態
-        const responseData = await request.Auth.getMe();
-        // 同步更新 profile
-        Object.assign(profile, responseData);
-      } catch (e) {
-        logApiError(e, "Auth_Init");
-        clearSession();
-      } finally {
-        return profile;
-      }
+    async function updateAuth() {
+      const userProfile = await authApi.getProfile();
+      Object.assign(profile, userProfile);
+      return profile;
     }
 
     // 全域會話清除
@@ -48,20 +38,26 @@ export const useAuthStore = defineStore(
 
     async function logout() {
       try {
-        await request.Auth.logout();
-      } catch (e) {
-        logApiError(e, "Auth_Logout");
+        await authApi.logout();
       } finally {
         clearSession();
-        alert("成功登出");
+        await navigateTo({
+          path: "/Auth",
+          query: {
+            // TODO: Auth 頁面 onMounted 時讀取此值
+            message: "成功登出！",
+            // 保留原本的重導向邏輯
+            // redirect: useRouter().currentRoute.value.fullPath,
+          },
+        });
       }
     }
 
-    const isLogin = computed(() => !!profile.id);
+    const isLogin = computed(() => !!profile.user_id);
     const isFinish = computed(() => !!profile.addr);
 
     return {
-      initAuth,
+      updateAuth,
       logout,
       clearSession,
       isLogin,
@@ -73,10 +69,11 @@ export const useAuthStore = defineStore(
   // pinia-plugin-persistedstate 配置區
   // 插件自動協助：當 profile 改變時，自動同步到 localStorage；頁面重整時，從 localStorage 自動讀回 profile。
   {
-    persist: {
-      key: "auth", // 存儲在 localStorage 的鍵名
-      storage: localStorage, // 存儲媒介
-      pick: ["profile"], // 指定「只有」profile 欄位需要被持久化
-    },
+    persist: true, // 簡化寫法，稍後我們會處理持久化插件
+    // persist: {
+    //   key: "auth", // 存儲在 localStorage 的鍵名
+    //   storage: localStorage, // 存儲媒介
+    //   pick: ["profile"], // 指定「只有」profile 欄位需要被持久化
+    // },
   },
 );

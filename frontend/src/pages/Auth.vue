@@ -8,9 +8,6 @@
 <script setup lang="ts">
 // frontend/src/views/Auth.vue
 
-import { onMounted } from 'vue'
-import { useLineStore } from '@/stores/line'
-
 const lineStore = useLineStore()
 
 async function loginLine(redirectTo = '/home') {
@@ -19,7 +16,7 @@ async function loginLine(redirectTo = '/home') {
 }
 
 onMounted(() => {
-
+    console.log(123)
 })
 
 </script>
